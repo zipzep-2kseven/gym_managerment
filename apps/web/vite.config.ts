@@ -11,7 +11,8 @@ export default defineConfig(({ mode }) => {
       proxy: {
         '/api': {
           target: env.API_PROXY_TARGET || 'http://localhost:4000',
-          // Preserve browser Origin; the API's explicit allow-list still gates writes.
+          // Forward the browser's Host header unchanged (changeOrigin only rewrites Host; the
+          // Origin header is passed through either way and the API's allow-list gates writes).
           changeOrigin: false,
         },
       },

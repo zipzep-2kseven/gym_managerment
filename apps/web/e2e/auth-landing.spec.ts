@@ -7,6 +7,11 @@ import { test, expect, type Page } from '@playwright/test';
 type Role = 'ADMIN' | 'MANAGER' | 'PT' | 'CUSTOMER';
 
 const NETWORK_MESSAGE_VI = 'Không thể kết nối đến máy chủ. Vui lòng thử lại sau.';
+const UNTRUSTED_ORIGIN_SERVER_TEXT = 'Nguồn gửi yêu cầu không được phép.';
+const UNTRUSTED_ORIGIN_MESSAGE = {
+  vi: 'Địa chỉ web này chưa được phép đăng nhập; quản trị viên cần thêm địa chỉ vào danh sách nguồn được phép.',
+  en: 'This web address is not allowed to sign in yet; the administrator must add it to the allowed origins.',
+} as const;
 const gymId = '10000000-0000-4000-8000-000000000001';
 
 const ok = (data: unknown) => ({ success: true, data });
@@ -40,10 +45,16 @@ interface MockOptions {
   signedIn?: boolean;
   /** Abort these auth POSTs at the network level (API unreachable). */
   offline?: 'login' | 'register';
+  /** Answer login/registration like an API whose CORS_ORIGIN does not list this web address. */
+  untrustedOrigin?: boolean;
 }
 
-const mockApi = async (page: Page, { account = session(['CUSTOMER']), signedIn = false, offline }: MockOptions = {}) => {
+const mockApi = async (
+  page: Page,
+  { account: initialAccount = session(['CUSTOMER']), signedIn = false, offline, untrustedOrigin = false }: MockOptions = {}
+) => {
   let authenticated = signedIn;
+  let account = initialAccount;
   await page.route('**/api/v1/**', async route => {
     const path = new URL(route.request().url()).pathname;
     const method = route.request().method();
@@ -57,13 +68,32 @@ const mockApi = async (page: Page, { account = session(['CUSTOMER']), signedIn =
     if (method === 'POST' && (path.endsWith('/auth/login') || path.endsWith('/auth/register'))) {
       const action = path.endsWith('/auth/login') ? 'login' : 'register';
       if (offline === action) return route.abort('failed');
+      if (untrustedOrigin) {
+        return route.fulfill({
+          status: 403,
+          json: { success: false, error: { code: 'UNTRUSTED_ORIGIN', message: UNTRUSTED_ORIGIN_SERVER_TEXT } },
+        });
+      }
       authenticated = true;
       return route.fulfill({ status: action === 'login' ? 200 : 201, json: ok(account) });
+    }
+    if (method === 'POST' && path.endsWith('/auth/logout')) {
+      authenticated = false;
+      return route.fulfill({ json: ok({ message: 'Đã đăng xuất.' }) });
     }
     // Workspace data is irrelevant here: answer every other call with an empty page.
     return route.fulfill({ json: paged([]) });
   });
+  return {
+    /** The next successful login/registration answers with this account. */
+    useAccount: (next: ReturnType<typeof session>) => {
+      account = next;
+    },
+  };
 };
+
+const logoutButton = (page: Page) => page.getByRole('button', { name: 'Đăng xuất', exact: true });
+const loginRouteState = (page: Page) => page.evaluate(() => (window.history.state as { usr?: unknown } | null)?.usr ?? null);
 
 const submitLogin = async (page: Page) => {
   await page.locator('input[name="email"]').fill('landing@example.com');
@@ -205,4 +235,137 @@ test.describe('Network failure shows the translated message, not the browser tex
     await expect(page.locator('body')).not.toContainText('Failed to fetch');
     await expect(page).toHaveURL(/\/register$/);
   });
+});
+
+test.describe('Explicit logout forgets the page the user was on', () => {
+  test('CUSTOMER logs out on /dashboard, ADMIN signs in next -> /admin/dashboard', async ({ page }) => {
+    const api = await mockApi(page, { account: session(['CUSTOMER']) });
+    await page.goto('/login');
+    await submitLogin(page);
+    await expectPath(page, '/dashboard');
+
+    await logoutButton(page).click();
+    await expect(page).toHaveURL(/\/login$/);
+    expect(await loginRouteState(page)).toBeNull();
+
+    api.useAccount(session(['ADMIN']));
+    await submitLogin(page);
+    await expectPath(page, '/admin/dashboard');
+  });
+
+  test('the forgotten page does not come back after reloading /login', async ({ page }) => {
+    const api = await mockApi(page, { account: session(['CUSTOMER']) });
+    await page.goto('/login');
+    await submitLogin(page);
+    await expectPath(page, '/dashboard');
+
+    await logoutButton(page).click();
+    await expect(page).toHaveURL(/\/login$/);
+    await page.reload();
+    api.useAccount(session(['MANAGER']));
+    await submitLogin(page);
+    await expectPath(page, '/manager/dashboard');
+  });
+
+  test('same CUSTOMER logs out on /payments and signs in again -> /dashboard', async ({ page }) => {
+    await mockApi(page, { account: session(['CUSTOMER']), signedIn: true });
+    await page.goto('/payments');
+    await expectPath(page, '/payments');
+
+    await logoutButton(page).click();
+    await expect(page).toHaveURL(/\/login$/);
+    await submitLogin(page);
+    await expectPath(page, '/dashboard');
+  });
+
+  test('logout on /profile -> next login opens the role workspace', async ({ page }) => {
+    await mockApi(page, { account: session(['PT']), signedIn: true });
+    await page.goto('/profile');
+    await expectPath(page, '/profile');
+
+    await logoutButton(page).click();
+    await expect(page).toHaveURL(/\/login$/);
+    expect(await loginRouteState(page)).toBeNull();
+    await submitLogin(page);
+    await expectPath(page, '/pt/dashboard');
+  });
+
+  // /change-password shows two logout buttons: the public header's and the form footer's.
+  for (const region of ['main', 'banner'] as const) {
+    test(`logout on /change-password (${region} button) -> next login opens the role workspace`, async ({ page }) => {
+      await mockApi(page, { account: session(['ADMIN']), signedIn: true });
+      await page.goto('/change-password');
+      await expectPath(page, '/change-password');
+
+      await page.getByRole(region).getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+      await expect(page).toHaveURL(/\/login$/);
+      expect(await loginRouteState(page)).toBeNull();
+      await submitLogin(page);
+      await expectPath(page, '/admin/dashboard');
+    });
+  }
+
+  test('logout on the public "/" page stays there', async ({ page }) => {
+    await mockApi(page, { account: session(['CUSTOMER']), signedIn: true });
+    await page.goto('/');
+    await logoutButton(page).click();
+    await expect(page.getByRole('link', { name: 'Đăng nhập', exact: true }).first()).toBeVisible();
+    await expectPath(page, '/');
+  });
+
+  test('after logging out on "/", being sent to login from a protected page (in-app) still returns there', async ({ page }) => {
+    await mockApi(page, { account: session(['CUSTOMER']), signedIn: true });
+    await page.goto('/');
+    await logoutButton(page).click();
+    await expect(page.getByRole('link', { name: 'Đăng nhập', exact: true }).first()).toBeVisible();
+
+    // Client-side navigation (no reload) to a protected route, as an in-app link would do.
+    await page.evaluate(() => {
+      window.history.pushState(null, '', '/payments');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+    await expect(page).toHaveURL(/\/login$/);
+    expect(await loginRouteState(page)).toMatchObject({ from: { pathname: '/payments' } });
+    await submitLogin(page);
+    await expectPath(page, '/payments');
+  });
+
+  test('deep link still works after an earlier logout: opening /payments as a guest returns there', async ({ page }) => {
+    await mockApi(page, { account: session(['CUSTOMER']) });
+    await page.goto('/login');
+    await submitLogin(page);
+    await expectPath(page, '/dashboard');
+    await logoutButton(page).click();
+    await expect(page).toHaveURL(/\/login$/);
+
+    await page.goto('/payments');
+    await expect(page).toHaveURL(/\/login$/);
+    expect(await loginRouteState(page)).toMatchObject({ from: { pathname: '/payments' } });
+    await submitLogin(page);
+    await expectPath(page, '/payments');
+  });
+
+  test('expired session on first load of /change-password returns there after login', async ({ page }) => {
+    await mockApi(page, { account: session(['CUSTOMER']) });
+    await page.goto('/change-password');
+    await expect(page).toHaveURL(/\/login$/);
+    await submitLogin(page);
+    await expectPath(page, '/change-password');
+  });
+});
+
+test.describe('Origin not allow-listed by the API shows a translated, actionable message', () => {
+  for (const lang of ['vi', 'en'] as const) {
+    for (const [form, submit] of [['login', submitLogin], ['register', submitRegister]] as const) {
+      test(`${form} (${lang})`, async ({ page }) => {
+        await page.addInitScript(value => localStorage.setItem('multi-gym.lang', value), lang);
+        await mockApi(page, { untrustedOrigin: true });
+        await page.goto(`/${form}`);
+        await submit(page);
+        await expect(page.getByTestId(`${form}-error-alert`)).toHaveText(UNTRUSTED_ORIGIN_MESSAGE[lang]);
+        await expect(page.locator('body')).not.toContainText(UNTRUSTED_ORIGIN_SERVER_TEXT);
+        await expect(page).toHaveURL(new RegExp(`/${form}$`));
+      });
+    }
+  }
 });

@@ -18,6 +18,6 @@ export const reportService = {
   list: (page: number, status: string, gymId?: string, signal?: AbortSignal) => apiClient.list<IncidentReport>(gymId ? `/gyms/${encodeURIComponent(gymId)}/reports` : '/reports/me', { params: { page, pageSize: 20, ...(status ? { status } : {}) }, signal }),
   create: (gymId: string, content: string, image?: ReportImage) => apiClient.post<IncidentReport>(`/gyms/${encodeURIComponent(gymId)}/reports`, { content, ...(image ? { image } : {}) }),
   change: (row: IncidentReport, action: 'investigate' | 'resolve' | 'reject', resolution_note?: string) => apiClient.patch<IncidentReport>(`/gyms/${encodeURIComponent(row.gym_id)}/reports/${row.report_id}/${action}`, resolution_note ? { resolution_note } : {}),
-  image: (id: string) => `${(import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000').replace(/\/+$/, '').replace(/\/api\/v1$/, '')}/api/v1/reports/${id}/image`,
+  image: (id: string) => apiClient.url(`/reports/${id}/image`),
 };
 export { readGymPhoto as readReportPhoto } from './photo-upload';

@@ -4,7 +4,9 @@ const login = async (page: Page, role: string) => {
  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click(); await expect(page.getByRole('link', { name: `Browser ${role.toUpperCase()}`, exact: true })).toBeVisible();
 };
 test('PT publishes own bio/social; Manager edits professional information; Guest sees public profile', async ({ page }) => {
- await login(page, 'pt'); await page.goto('/'); await page.getByRole('link', { name: 'Hồ sơ PT', exact: true }).click();
+ await login(page, 'pt'); await expect(page).toHaveURL(/\/pt\/dashboard$/);
+ // 'Hồ sơ PT' is a public-header link; login now lands on the PT dashboard, so open '/' only after asserting that.
+ await page.goto('/'); await page.getByRole('link', { name: 'Hồ sơ PT', exact: true }).click();
  await page.getByLabel('Giới thiệu ngắn').fill('Hướng dẫn tập luyện an toàn và bền vững');
  await page.getByRole('button', { name: 'Thêm liên kết' }).click(); await page.getByLabel('Nền tảng 1', { exact: true }).selectOption('WEBSITE'); await page.getByLabel('Đường dẫn 1', { exact: true }).fill('https://example.com/trainer');
  await page.getByRole('button', { name: 'Lưu hồ sơ giới thiệu' }).click(); await expect(page.getByRole('status')).toContainText('Đã lưu thay đổi');

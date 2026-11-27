@@ -1,6 +1,7 @@
 import React from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth.js';
+import { useLoginRedirectState } from './useLoginRedirectState';
 
 export interface RequireAuthProps {
   children?: React.ReactNode;
@@ -18,6 +19,7 @@ export const RequireAuth: React.FC<RequireAuthProps> = ({
 }) => {
   const { status, isAuthenticated, isForbidden, mustChangePassword, refreshSession } = useAuth();
   const location = useLocation();
+  const loginRedirectState = useLoginRedirectState();
 
   if (status === 'loading') {
     return <>{loadingFallback}</>;
@@ -59,7 +61,7 @@ export const RequireAuth: React.FC<RequireAuthProps> = ({
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" state={{ from: location }} replace />;
+    return <Navigate to="/login" state={loginRedirectState} replace />;
   }
 
   if (mustChangePassword) {

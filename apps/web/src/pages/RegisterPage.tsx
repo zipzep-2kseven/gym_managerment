@@ -91,6 +91,8 @@ export const RegisterPage: React.FC = () => {
       if (err instanceof ApiClientError) {
         if (err.code === 'NETWORK_ERROR') {
           setErrors({ general: t.errors.network });
+        } else if (err.code === 'UNTRUSTED_ORIGIN') {
+          setErrors({ general: t.errors.untrustedOrigin });
         } else if (err.code === 'EMAIL_ALREADY_EXISTS') {
           setErrors({
             email: t.errors.emailTakenField,

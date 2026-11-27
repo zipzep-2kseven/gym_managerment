@@ -1,6 +1,7 @@
 import React from 'react';
-import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { Navigate, Outlet } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth.js';
+import { useLoginRedirectState } from './useLoginRedirectState';
 
 export interface RequirePasswordChangeProps {
   children?: React.ReactNode;
@@ -17,7 +18,7 @@ export const RequirePasswordChange: React.FC<RequirePasswordChangeProps> = ({
   ),
 }) => {
   const { status, isAuthenticated, isForbidden, refreshSession } = useAuth();
-  const location = useLocation();
+  const loginRedirectState = useLoginRedirectState();
 
   if (status === 'loading') {
     return <>{loadingFallback}</>;
@@ -59,7 +60,7 @@ export const RequirePasswordChange: React.FC<RequirePasswordChangeProps> = ({
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" state={{ from: location }} replace />;
+    return <Navigate to="/login" state={loginRedirectState} replace />;
   }
 
   // Authenticated users (whether forced via must_change_password or voluntary) can proceed to change password

@@ -69,6 +69,8 @@ export const LoginPage: React.FC = () => {
       if (err instanceof ApiClientError) {
         if (err.code === 'NETWORK_ERROR') {
           setErrors({ general: t.errors.network });
+        } else if (err.code === 'UNTRUSTED_ORIGIN') {
+          setErrors({ general: t.errors.untrustedOrigin });
         } else if (err.code === 'INVALID_CREDENTIALS') {
           setErrors({ general: t.errors.invalidCredentials });
         } else if (err.code === 'ACCOUNT_DEACTIVATED') {

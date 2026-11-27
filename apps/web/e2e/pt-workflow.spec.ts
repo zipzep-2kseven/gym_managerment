@@ -8,7 +8,9 @@ const login = async (page: Page, role: string) => {
 test('Real PT journey: availability, demo Membership, registration, request, confirm, reschedule and preserve history', async ({ page }) => {
   test.setTimeout(90000);
   const gyms = await (await page.request.get('http://127.0.0.1:4103/api/v1/gyms')).json(); const gym = gyms.data[0].gym_id;
-  await login(page, 'pt'); await page.goto('/'); await page.getByRole('link', { name: 'PT và lịch tập', exact: true }).click();
+  await login(page, 'pt'); await expect(page).toHaveURL(/\/pt\/dashboard$/);
+  // 'PT và lịch tập' is a public-header link; login now lands on the PT dashboard, so open '/' only after asserting that.
+  await page.goto('/'); await page.getByRole('link', { name: 'PT và lịch tập', exact: true }).click();
   await page.getByLabel('Nhận học viên mới', { exact: true }).selectOption('ACCEPTING');
   await page.getByRole('button', { name: 'Lưu trạng thái nhận học viên' }).click(); await expect(page.getByLabel('Nhận học viên mới', { exact: true })).toHaveValue('ACCEPTING');
   await expect(page.getByRole('button', { name: 'Lưu trạng thái nhận học viên' })).toBeDisabled();
