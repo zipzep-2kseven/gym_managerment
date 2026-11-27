@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { ApiClientError } from '../../services/api-client';
 import type { Pagination, Status } from '../../types/gym.types';
@@ -18,7 +18,7 @@ export const MutationError = ({ error }: { error: Error | null }) => {
     {!!details && !Array.isArray(details) && typeof details === 'object' && <ul>{Object.entries(details).map(([key, count]) => <li key={key}>{({ payments: 'Thanh toán', memberships: 'Thẻ hội viên', registrations: 'Đăng ký PT', appointments: 'Lịch hẹn' } as Record<string, string>)[key] ?? key}: {String(count)}</li>)}</ul>}
   </div>;
 };
-export const Pager = ({ pagination: p, onPage }: { pagination: Pagination; onPage: (page: number) => void }) => <nav className="gym-actions" aria-label="Phân trang">
+export const Pager = ({ pagination: p, onPage }: { pagination: Pagination; onPage: (page: number) => void }) => <nav className="gym-actions gym-pager" aria-label="Phân trang">
   <button className="btn-secondary" disabled={!p.hasPreviousPage} onClick={() => onPage(p.page - 1)}>Trang trước</button>
   <span>Trang {p.page} / {p.totalPages || 1} · {p.totalItems} kết quả</span>
   <button className="btn-secondary" disabled={!p.hasNextPage} onClick={() => onPage(p.page + 1)}>Trang sau</button>
@@ -35,3 +35,20 @@ export const ConfirmAction = ({ label, pending, onConfirm }: { label: string; pe
   if (!confirm) return <button className="btn-secondary" disabled={pending} onClick={() => setConfirm(true)}>{label}</button>;
   return <span className="gym-actions"><span>Xác nhận {label.toLowerCase()}?</span><button className="btn-secondary" disabled={pending} onClick={() => { onConfirm(); setConfirm(false); }}>Xác nhận</button><button className="btn-secondary" disabled={pending} onClick={() => setConfirm(false)}>Hủy</button></span>;
 };
+// Dark page header of the public screens: breadcrumb, Anton title, optional media and lede.
+// Without a title (data still loading) it holds the title's place with a quiet bar.
+export type Crumb = { text: string; to?: string };
+export const PageHero = ({ crumbs, kicker, title, media, children }: { crumbs: Crumb[]; kicker?: string; title?: ReactNode; media?: ReactNode; children?: ReactNode }) => <section className="pub-hero">
+  <nav className="site-crumbs label" aria-label="Vị trí trang">{crumbs.map((crumb, index) => <span className="pub-hero__crumb" key={crumb.text}>
+    {index > 0 && <span aria-hidden="true">/</span>}
+    {crumb.to ? <Link to={crumb.to}>{crumb.text}</Link> : <span aria-current="page">{crumb.text}</span>}
+  </span>)}</nav>
+  <div className={media ? 'pub-hero__head pub-hero__head--media' : 'pub-hero__head'}>
+    {media}
+    <div>
+      {kicker && <p className="label kicker pub-hero__kicker">{kicker}</p>}
+      {title ? <h1 className="pub-hero__title">{title}</h1> : <div className="pub-hero__ghost" aria-hidden="true" />}
+      {children}
+    </div>
+  </div>
+</section>;

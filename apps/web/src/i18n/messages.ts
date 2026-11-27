@@ -10,7 +10,23 @@ const vi = {
     account: 'Tài khoản',
     workspace: 'Khu làm việc',
     profile: 'Hồ sơ cá nhân',
-    logout: 'Đăng xuất'
+    logout: 'Đăng xuất',
+    skip: 'Đến nội dung chính',
+    shortcuts: 'Lối tắt khu làm việc'
+  },
+  work: {
+    dashboard: 'Tổng quan',
+    ptProfile: 'Hồ sơ PT',
+    myPt: 'PT và lịch tập',
+    reports: 'Báo cáo sự cố',
+    memberships: 'Thẻ hội viên',
+    consultations: 'Yêu cầu tư vấn',
+    managerReports: 'Xử lý báo cáo',
+    managerPt: 'Quản lý lịch tập',
+    managerGym: 'Quản lý Gym',
+    adminGyms: 'Quản trị',
+    adminReviews: 'Quản lý đánh giá',
+    adminUsers: 'Quản lý tài khoản'
   },
   footer: {
     about: 'Nền tảng chung cho nhiều phòng gym và chi nhánh. Một tài khoản cho cả nền tảng; tư cách hội viên theo từng phòng gym.',
@@ -119,7 +135,23 @@ const en: Messages = {
     account: 'Account',
     workspace: 'Workspace',
     profile: 'Profile',
-    logout: 'Sign out'
+    logout: 'Sign out',
+    skip: 'Skip to main content',
+    shortcuts: 'Workspace shortcuts'
+  },
+  work: {
+    dashboard: 'Overview',
+    ptProfile: 'PT profile',
+    myPt: 'PT and schedule',
+    reports: 'Incident reports',
+    memberships: 'Memberships',
+    consultations: 'Consultation requests',
+    managerReports: 'Handle reports',
+    managerPt: 'Manage schedule',
+    managerGym: 'Manage gym',
+    adminGyms: 'Administration',
+    adminReviews: 'Review moderation',
+    adminUsers: 'Account management'
   },
   footer: {
     about: 'A shared platform for many gyms and branches. One account for the whole platform; membership is per gym.',
