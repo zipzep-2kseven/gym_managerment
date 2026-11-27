@@ -1,0 +1,102 @@
+:root {
+  --canvas: #efe7d6;
+  --canvas-deep: #e6dcc4;
+  --paper: #f6f1e6;
+  --ink: #16110f;
+  --ink-soft: #3a322c;
+  --night: #130f0d;
+  --concrete: #7a7064;
+  --blood: #c11722;
+  --gold: #d2a550;
+
+  --font-display: 'Anton', sans-serif;
+  --font-body: 'Barlow', sans-serif;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lead: 1.125rem;
+
+  --gutter: clamp(1.25rem, 5vw, 5rem);
+}
+
+.fb {
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  line-height: 1.55;
+}
+
+:where(.fb) :where(h1, h2, h3, p, ol, dl, dd) {
+  margin: 0;
+}
+
+:where(.fb) :where(ol) {
+  padding: 0;
+  list-style: none;
+}
+
+:where(.fb) :where(button, input) {
+  font: inherit;
+  color: inherit;
+  border-radius: 0;
+}
+
+:where(.fb) :where(button) {
+  cursor: pointer;
+}
+
+.fb :focus-visible {
+  outline: 2px solid var(--blood);
+  outline-offset: 2px;
+}
+
+:where(.fb) .label {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+:where(.fb) .kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--blood);
+}
+
+:where(.fb) .kicker::before {
+  content: '';
+  width: 1.75rem;
+  height: 2px;
+  background: currentColor;
+}
+
+:where(.fb) .button {
+  padding: 0.8rem 1.75rem;
+  border: 2px solid var(--ink);
+  background: var(--blood);
+  color: var(--paper);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+:where(.fb) .button:hover:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+:where(.fb) .button:disabled {
+  background: var(--concrete);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+:where(.fb) .button--quiet {
+  background: var(--paper);
+  color: var(--ink);
+}
