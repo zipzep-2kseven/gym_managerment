@@ -33,6 +33,15 @@ services:
       GALLERY_UPLOAD_DIR: /app/data/gallery-images
       REPORT_UPLOAD_DIR: /app/data/report-images
       PAYMENT_MODE: ${PAYMENT_MODE:-disabled}
+      JWT_SECRET: ${JWT_SECRET:-}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      API_PUBLIC_URL: ${API_PUBLIC_URL:-}
+      WEB_URL: ${WEB_URL:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      FACEBOOK_APP_ID: ${FACEBOOK_APP_ID:-}
+      FACEBOOK_APP_SECRET: ${FACEBOOK_APP_SECRET:-}
       DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres_password}@postgres:5432/${POSTGRES_DB:-multi_gym_db}?schema=public
     ports:
       - "${PORT:-4000}:4000"

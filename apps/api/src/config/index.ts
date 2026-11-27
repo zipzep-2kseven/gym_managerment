@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readOAuthConfig } from './oauth.js';
 
 // Auto-load environment variables if not yet loaded
 if (!process.env.DATABASE_URL || !process.env.JWT_SECRET) {
@@ -59,6 +60,7 @@ function getCorsOrigins(): string[] {
 }
 
 export const config = {
+  oauth: readOAuthConfig(process.env),
   port: parseInt(process.env.PORT || '4000', 10),
   nodeEnv,
   paymentDemoEnabled: process.env.PAYMENT_MODE === 'demo' && nodeEnv !== 'production',

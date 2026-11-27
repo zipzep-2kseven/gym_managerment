@@ -57,6 +57,13 @@
       "when": 1793720735914,
       "tag": "0007_lumpy_captain_stacy",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795764699932,
+      "tag": "0008_bouncy_jamie_braddock",
+      "breakpoints": true
     }
   ]
 }

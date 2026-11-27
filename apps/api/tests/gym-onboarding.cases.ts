@@ -33,6 +33,7 @@ export const gymOnboardingCases = ({ db, admin, service, staff, gymInput, create
       assert.ok(manager.temporary_password.length >= 32);
       assert.ok(!JSON.stringify(response.body).includes('password_hash'));
       const [stored] = await db.select().from(users).where(eq(users.userId, manager.user.user_id));
+      assert.ok(stored.passwordHash, 'Provisioned Manager must have a password');
       assert.ok(stored.passwordHash.startsWith('$argon2id$')); assert.ok(await verify(stored.passwordHash, manager.temporary_password));
       assert.equal((await request('PATCH', `/gyms/${gymId}`, stored.userId, { address: 'Denied until password change' })).body.error.code, 'PASSWORD_CHANGE_REQUIRED');
       const auth = new AuthService(db);

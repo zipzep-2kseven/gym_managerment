@@ -65,6 +65,7 @@ export async function testStaffingIntegration(db: typeof applicationDb) {
       assert.ok(typeof data.temporary_password === 'string' && data.temporary_password.length >= 32);
       assert.ok(!JSON.stringify(data).includes('password_hash'));
       const [stored] = await db.select().from(users).where(eq(users.userId, data.user.user_id));
+      assert.ok(stored.passwordHash, 'Provisioned staff must have a password');
       assert.ok(stored.passwordHash.startsWith('$argon2id$'));
       assert.ok(await verify(stored.passwordHash, data.temporary_password));
       assert.ok(!JSON.stringify(stored).includes(data.temporary_password));
