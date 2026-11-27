@@ -1,5 +1,6 @@
 import { BrowserRouter } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext.js';
+import { I18nProvider } from './i18n/I18nProvider';
 import { AppRoutes } from './routes/AppRoutes.js';
 import './index.css';
 import './gym.css';
@@ -10,7 +11,9 @@ export function App() {
   return (
     <QueryClientProvider client={queryClient}><BrowserRouter>
       <AuthProvider>
-        <AppRoutes />
+        <I18nProvider>
+          <AppRoutes />
+        </I18nProvider>
       </AuthProvider>
     </BrowserRouter></QueryClientProvider>
   );

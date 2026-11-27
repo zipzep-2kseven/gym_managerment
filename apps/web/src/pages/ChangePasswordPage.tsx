@@ -114,27 +114,22 @@ export const ChangePasswordPage: React.FC = () => {
 
   return (
     <div>
-      <h1 className="auth-title">
+      <h2 className="auth-title">
         {user?.must_change_password ? 'Đổi mật khẩu bắt buộc' : 'Đổi mật khẩu'}
-      </h1>
-      <p className="auth-subtitle" style={{ marginBottom: 'var(--space-6)' }}>
+      </h2>
+      <p className="auth-subtitle">
         {user?.must_change_password
           ? 'Hệ thống yêu cầu bạn đổi mật khẩu để tiếp tục sử dụng dịch vụ.'
           : 'Nhập mật khẩu hiện tại và thiết lập mật khẩu mới cho tài khoản.'}
       </p>
 
       {successMessage ? (
-        <div style={{ textAlign: 'center' }}>
-          <div
-            className="alert-banner alert-success"
-            role="alert"
-            style={{ marginBottom: 'var(--space-6)' }}
-            data-testid="change-password-success-alert"
-          >
+        <div>
+          <div className="alert-banner alert-success" role="alert" data-testid="change-password-success-alert">
             {successMessage}
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+          <div className="auth-actions">
             <button
               type="button"
               onClick={() => navigate('/profile', { replace: true })}
@@ -158,7 +153,6 @@ export const ChangePasswordPage: React.FC = () => {
               className="alert-banner alert-error"
               role="alert"
               aria-live="polite"
-              style={{ marginBottom: 'var(--space-5)' }}
               data-testid="change-password-error-alert"
             >
               {errors.general}
@@ -303,18 +297,7 @@ export const ChangePasswordPage: React.FC = () => {
 
           <div className="auth-footer" style={{ display: 'flex', justifyContent: 'space-between' }}>
             <Link to="/profile">Quay lại hồ sơ</Link>
-            <button
-              type="button"
-              onClick={() => void logout()}
-              style={{
-                background: 'none',
-                border: 'none',
-                padding: 0,
-                color: 'var(--color-text-secondary)',
-                cursor: 'pointer',
-                fontSize: '0.875rem',
-              }}
-            >
+            <button type="button" className="auth-footer__button" onClick={() => void logout()}>
               Đăng xuất
             </button>
           </div>

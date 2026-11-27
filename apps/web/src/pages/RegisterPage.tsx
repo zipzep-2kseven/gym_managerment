@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth.js';
 import { ApiClientError } from '../services/api-client.js';
+import { useI18n } from '../i18n/I18nProvider';
+import { OAuthButtons } from '../components/OAuthButtons';
 
 interface FormErrors {
   full_name?: string;
@@ -15,6 +17,7 @@ const PHONE_REGEX = /^(?:\+84|0)[35789]\d{8}$/;
 
 export const RegisterPage: React.FC = () => {
   const { register } = useAuth();
+  const { t } = useI18n();
   const navigate = useNavigate();
 
   const [fullName, setFullName] = useState('');
@@ -29,32 +32,32 @@ export const RegisterPage: React.FC = () => {
 
     const trimmedName = fullName.trim();
     if (!trimmedName) {
-      newErrors.full_name = 'Họ và tên là bắt buộc.';
+      newErrors.full_name = t.errors.nameRequired;
     } else if (trimmedName.length < 2 || trimmedName.length > 100) {
-      newErrors.full_name = 'Họ và tên phải có từ 2 đến 100 ký tự.';
+      newErrors.full_name = t.errors.nameLength;
     }
 
     const trimmedEmail = email.trim();
     if (!trimmedEmail) {
-      newErrors.email = 'Email là bắt buộc.';
+      newErrors.email = t.errors.emailRequired;
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      newErrors.email = 'Email không đúng định dạng.';
+      newErrors.email = t.errors.emailFormat;
     }
 
     const trimmedPhone = phone.trim();
     if (trimmedPhone && !PHONE_REGEX.test(trimmedPhone)) {
-      newErrors.phone = 'Số điện thoại không đúng định dạng (VD: 0912345678 hoặc +84912345678).';
+      newErrors.phone = t.errors.phoneFormat;
     }
 
     if (!password) {
-      newErrors.password = 'Mật khẩu là bắt buộc.';
+      newErrors.password = t.errors.passwordRequired;
     } else {
       if (password.length < 8 || password.length > 128) {
-        newErrors.password = 'Mật khẩu phải có từ 8 đến 128 ký tự.';
+        newErrors.password = t.errors.passwordLength;
       } else if (!/[A-Z]/.test(password)) {
-        newErrors.password = 'Mật khẩu phải chứa ít nhất 1 chữ cái viết hoa.';
+        newErrors.password = t.errors.passwordUpper;
       } else if (!/[0-9]/.test(password)) {
-        newErrors.password = 'Mật khẩu phải chứa ít nhất 1 chữ số.';
+        newErrors.password = t.errors.passwordDigit;
       }
     }
 
@@ -86,13 +89,13 @@ export const RegisterPage: React.FC = () => {
       if (err instanceof ApiClientError) {
         if (err.code === 'EMAIL_ALREADY_EXISTS') {
           setErrors({
-            email: 'Email này đã được sử dụng trong hệ thống.',
-            general: 'Email này đã được sử dụng. Vui lòng chọn email khác hoặc đăng nhập.',
+            email: t.errors.emailTakenField,
+            general: t.errors.emailTaken,
           });
         } else if (err.code === 'PHONE_ALREADY_EXISTS') {
           setErrors({
-            phone: 'Số điện thoại này đã được sử dụng trong hệ thống.',
-            general: 'Số điện thoại này đã được đăng ký. Vui lòng sử dụng số khác.',
+            phone: t.errors.phoneTakenField,
+            general: t.errors.phoneTaken,
           });
         } else if (err.code === 'VALIDATION_ERROR') {
           const fieldErrors: FormErrors = {};
@@ -106,13 +109,13 @@ export const RegisterPage: React.FC = () => {
           }
           setErrors({
             ...fieldErrors,
-            general: err.message || 'Dữ liệu không hợp lệ. Vui lòng kiểm tra lại.',
+            general: err.message || t.errors.invalidData,
           });
         } else {
-          setErrors({ general: err.message || 'Đã xảy ra lỗi trong quá trình đăng ký.' });
+          setErrors({ general: err.message || t.errors.registerFailed });
         }
       } else {
-        setErrors({ general: 'Không thể kết nối đến máy chủ. Vui lòng thử lại sau.' });
+        setErrors({ general: t.errors.network });
       }
     } finally {
       setIsSubmitting(false);
@@ -121,19 +124,10 @@ export const RegisterPage: React.FC = () => {
 
   return (
     <div>
-      <h1 className="auth-title">Đăng ký tài khoản</h1>
-      <p className="auth-subtitle" style={{ marginBottom: 'var(--space-6)' }}>
-        Tạo tài khoản hội viên Multi-Gym Platform
-      </p>
+      <h2 className="auth-title">{t.register.title}</h2>
 
       {errors.general && (
-        <div
-          className="alert-banner alert-error"
-          role="alert"
-          aria-live="polite"
-          style={{ marginBottom: 'var(--space-5)' }}
-          data-testid="register-error-alert"
-        >
+        <div className="alert-banner alert-error" role="alert" aria-live="polite" data-testid="register-error-alert">
           {errors.general}
         </div>
       )}
@@ -141,7 +135,7 @@ export const RegisterPage: React.FC = () => {
       <form onSubmit={handleSubmit} className="auth-form" noValidate>
         <div className="form-group">
           <label htmlFor="register-fullname" className="form-label">
-            Họ và tên
+            {t.fields.fullName}
           </label>
           <input
             id="register-fullname"
@@ -158,7 +152,7 @@ export const RegisterPage: React.FC = () => {
               if (errors.full_name) setErrors((prev) => ({ ...prev, full_name: undefined }));
             }}
             className={`form-input ${errors.full_name ? 'has-error' : ''}`}
-            placeholder="Nguyễn Văn A"
+            placeholder={t.fields.fullNamePlaceholder}
           />
           {errors.full_name && (
             <span className="form-error" role="alert" id="register-full_name-error">
@@ -167,66 +161,68 @@ export const RegisterPage: React.FC = () => {
           )}
         </div>
 
-        <div className="form-group">
-          <label htmlFor="register-email" className="form-label">
-            Email
-          </label>
-          <input
-            id="register-email"
-            type="email"
-            name="email"
-            aria-invalid={!!errors.email}
-            aria-describedby={errors.email ? "register-email-error" : undefined}
-            autoComplete="email"
-            required
-            disabled={isSubmitting}
-            value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
-              if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
-            }}
-            className={`form-input ${errors.email ? 'has-error' : ''}`}
-            placeholder="name@example.com"
-          />
-          {errors.email && (
-            <span className="form-error" role="alert" id="register-email-error">
-              {errors.email}
-            </span>
-          )}
-        </div>
+        <div className="auth-form__row">
+          <div className="form-group">
+            <label htmlFor="register-email" className="form-label">
+              {t.fields.email}
+            </label>
+            <input
+              id="register-email"
+              type="email"
+              name="email"
+              aria-invalid={!!errors.email}
+              aria-describedby={errors.email ? "register-email-error" : undefined}
+              autoComplete="email"
+              required
+              disabled={isSubmitting}
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
+              }}
+              className={`form-input ${errors.email ? 'has-error' : ''}`}
+              placeholder="name@example.com"
+            />
+            {errors.email && (
+              <span className="form-error" role="alert" id="register-email-error">
+                {errors.email}
+              </span>
+            )}
+          </div>
 
-        <div className="form-group">
-          <label htmlFor="register-phone" className="form-label">
-            <span>Số điện thoại</span>
-            <span className="form-label-optional">(Tùy chọn)</span>
-          </label>
-          <input
-            id="register-phone"
-            type="tel"
-            name="phone"
-            aria-invalid={!!errors.phone}
-            aria-describedby={errors.phone ? "register-phone-error" : undefined}
-            autoComplete="tel"
-            disabled={isSubmitting}
-            value={phone}
-            onChange={(e) => {
-              setPhone(e.target.value);
-              if (errors.phone) setErrors((prev) => ({ ...prev, phone: undefined }));
-            }}
-            className={`form-input ${errors.phone ? 'has-error' : ''}`}
-            placeholder="0912345678"
-          />
-          <span className="form-helper">Định dạng Việt Nam: 03x, 05x, 07x, 08x, 09x</span>
-          {errors.phone && (
-            <span className="form-error" role="alert" id="register-phone-error">
-              {errors.phone}
-            </span>
-          )}
+          <div className="form-group">
+            <label htmlFor="register-phone" className="form-label">
+              <span>{t.fields.phone}</span>
+              <span className="form-label-optional">{t.fields.optional}</span>
+            </label>
+            <input
+              id="register-phone"
+              type="tel"
+              name="phone"
+              aria-invalid={!!errors.phone}
+              aria-describedby={errors.phone ? "register-phone-error" : undefined}
+              autoComplete="tel"
+              disabled={isSubmitting}
+              value={phone}
+              onChange={(e) => {
+                setPhone(e.target.value);
+                if (errors.phone) setErrors((prev) => ({ ...prev, phone: undefined }));
+              }}
+              className={`form-input ${errors.phone ? 'has-error' : ''}`}
+              placeholder="0912345678"
+            />
+            <span className="form-helper">{t.fields.phoneHint}</span>
+            {errors.phone && (
+              <span className="form-error" role="alert" id="register-phone-error">
+                {errors.phone}
+              </span>
+            )}
+          </div>
         </div>
 
         <div className="form-group">
           <label htmlFor="register-password" className="form-label">
-            Mật khẩu
+            {t.fields.password}
           </label>
           <input
             id="register-password"
@@ -245,7 +241,7 @@ export const RegisterPage: React.FC = () => {
             className={`form-input ${errors.password ? 'has-error' : ''}`}
             placeholder="••••••••"
           />
-          <span className="form-helper">Từ 8-128 ký tự, ít nhất 1 chữ hoa và 1 chữ số</span>
+          <span className="form-helper">{t.fields.passwordHint}</span>
           {errors.password && (
             <span className="form-error" role="alert" id="register-password-error">
               {errors.password}
@@ -262,17 +258,19 @@ export const RegisterPage: React.FC = () => {
           {isSubmitting ? (
             <>
               <span className="spinner" aria-hidden="true" />
-              Đang tạo tài khoản...
+              {t.register.pending}
             </>
           ) : (
-            'Đăng ký'
+            t.register.submit
           )}
         </button>
       </form>
 
+      <OAuthButtons />
+
       <div className="auth-footer">
-        Đã có tài khoản?
-        <Link to="/login">Đăng nhập ngay</Link>
+        {t.register.switchText}
+        <Link to="/login">{t.register.switchLink}</Link>
       </div>
     </div>
   );

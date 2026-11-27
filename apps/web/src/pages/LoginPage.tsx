@@ -2,6 +2,9 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth.js';
 import { ApiClientError } from '../services/api-client.js';
+import { useI18n } from '../i18n/I18nProvider';
+import type { OAuthErrorCode } from '../i18n/messages';
+import { OAuthButtons } from '../components/OAuthButtons';
 
 interface FormErrors {
   email?: string;
@@ -11,12 +14,17 @@ interface FormErrors {
 
 export const LoginPage: React.FC = () => {
   const { login } = useAuth();
+  const { t } = useI18n();
   const navigate = useNavigate();
   const location = useLocation();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [errors, setErrors] = useState<FormErrors>({});
+  const [errors, setErrors] = useState<FormErrors>(() => {
+    const code = (location.state as { oauthError?: string } | null)?.oauthError;
+    if (!code) return {};
+    return { general: t.oauth.errors[code in t.oauth.errors ? (code as OAuthErrorCode) : 'OAUTH_FAILED'] };
+  });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Validate form inputs inline / before submit
@@ -25,13 +33,13 @@ export const LoginPage: React.FC = () => {
 
     const trimmedEmail = email.trim();
     if (!trimmedEmail) {
-      newErrors.email = 'Email không được để trống.';
+      newErrors.email = t.errors.emailEmpty;
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      newErrors.email = 'Email không đúng định dạng.';
+      newErrors.email = t.errors.emailFormat;
     }
 
     if (!password) {
-      newErrors.password = 'Mật khẩu không được để trống.';
+      newErrors.password = t.errors.passwordEmpty;
     }
 
     setErrors(newErrors);
@@ -66,9 +74,9 @@ export const LoginPage: React.FC = () => {
     } catch (err: unknown) {
       if (err instanceof ApiClientError) {
         if (err.code === 'INVALID_CREDENTIALS') {
-          setErrors({ general: 'Email hoặc mật khẩu không chính xác.' });
+          setErrors({ general: t.errors.invalidCredentials });
         } else if (err.code === 'ACCOUNT_DEACTIVATED') {
-          setErrors({ general: 'Tài khoản của bạn đã bị vô hiệu hóa hoặc tạm khóa. Vui lòng liên hệ quản trị viên.' });
+          setErrors({ general: t.errors.deactivated });
         } else if (err.code === 'VALIDATION_ERROR') {
           const fieldErrors: FormErrors = {};
           if (err.details && Array.isArray(err.details)) {
@@ -79,13 +87,13 @@ export const LoginPage: React.FC = () => {
           }
           setErrors({
             ...fieldErrors,
-            general: err.message || 'Dữ liệu không hợp lệ. Vui lòng kiểm tra lại.',
+            general: err.message || t.errors.invalidData,
           });
         } else {
-          setErrors({ general: err.message || 'Đã xảy ra lỗi trong quá trình đăng nhập.' });
+          setErrors({ general: err.message || t.errors.loginFailed });
         }
       } else {
-        setErrors({ general: 'Không thể kết nối đến máy chủ. Vui lòng thử lại sau.' });
+        setErrors({ general: t.errors.network });
       }
     } finally {
       setIsSubmitting(false);
@@ -94,19 +102,10 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div>
-      <h1 className="auth-title">Đăng nhập</h1>
-      <p className="auth-subtitle" style={{ marginBottom: 'var(--space-6)' }}>
-        Nhập thông tin đăng nhập để tiếp tục
-      </p>
+      <h2 className="auth-title">{t.login.title}</h2>
 
       {errors.general && (
-        <div
-          className="alert-banner alert-error"
-          role="alert"
-          aria-live="polite"
-          style={{ marginBottom: 'var(--space-5)' }}
-          data-testid="login-error-alert"
-        >
+        <div className="alert-banner alert-error" role="alert" aria-live="polite" data-testid="login-error-alert">
           {errors.general}
         </div>
       )}
@@ -114,7 +113,7 @@ export const LoginPage: React.FC = () => {
       <form onSubmit={handleSubmit} className="auth-form" noValidate>
         <div className="form-group">
           <label htmlFor="login-email" className="form-label">
-            Email
+            {t.fields.email}
           </label>
           <input
             id="login-email"
@@ -132,7 +131,7 @@ export const LoginPage: React.FC = () => {
             }}
             onBlur={() => {
               if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-                setErrors((prev) => ({ ...prev, email: 'Email không đúng định dạng.' }));
+                setErrors((prev) => ({ ...prev, email: t.errors.emailFormat }));
               }
             }}
             className={`form-input ${errors.email ? 'has-error' : ''}`}
@@ -147,7 +146,7 @@ export const LoginPage: React.FC = () => {
 
         <div className="form-group">
           <label htmlFor="login-password" className="form-label">
-            Mật khẩu
+            {t.fields.password}
           </label>
           <input
             id="login-password"
@@ -182,17 +181,19 @@ export const LoginPage: React.FC = () => {
           {isSubmitting ? (
             <>
               <span className="spinner" aria-hidden="true" />
-              Đang xử lý...
+              {t.login.pending}
             </>
           ) : (
-            'Đăng nhập'
+            t.login.submit
           )}
         </button>
       </form>
 
+      <OAuthButtons />
+
       <div className="auth-footer">
-        Chưa có tài khoản?
-        <Link to="/register">Đăng ký ngay</Link>
+        {t.login.switchText}
+        <Link to="/register">{t.login.switchLink}</Link>
       </div>
     </div>
   );

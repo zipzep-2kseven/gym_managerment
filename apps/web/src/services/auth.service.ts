@@ -16,7 +16,25 @@ export interface ChangePasswordResponse {
   message: string;
 }
 
+export type OAuthProvider = 'google' | 'facebook';
+export type OAuthProviders = Record<OAuthProvider, boolean>;
+
 export const authService = {
+  /**
+   * Which OAuth providers the backend has configured.
+   */
+  async getOAuthProviders(): Promise<OAuthProviders> {
+    return apiClient.get<OAuthProviders>('/auth/oauth/providers');
+  },
+
+  /**
+   * URL for the full-page redirect that starts an OAuth sign-in.
+   * The backend sets the session cookie and returns to /auth/callback.
+   */
+  oauthStartUrl(provider: OAuthProvider): string {
+    return apiClient.url(`/auth/oauth/${provider}/start`);
+  },
+
   /**
    * Log in using email and password.
    * On success, the backend sets the HttpOnly auth_token cookie.

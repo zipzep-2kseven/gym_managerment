@@ -9,8 +9,11 @@ import { ReportsPage } from '../pages/report/ReportsPage';
 import { RegisterPtPage } from '../pages/pt/RegisterPtPage';
 import { PtWorkspacePage } from '../pages/pt/PtWorkspacePage';
 import React from 'react';
-import { Routes, Route, Navigate, Link } from 'react-router-dom';
+import { Routes, Route, Navigate, Link, useLocation } from 'react-router-dom';
 import { AuthLayout } from '../layouts/AuthLayout.js';
+import { SiteLayout } from '../layouts/SiteLayout';
+import { HomePage } from '../pages/HomePage';
+import { OAuthCallbackPage } from '../pages/OAuthCallbackPage';
 import { RequireAuth } from '../components/guards/RequireAuth.js';
 import { RequireGuest } from '../components/guards/RequireGuest.js';
 import { RequirePasswordChange } from '../components/guards/RequirePasswordChange.js';
@@ -76,11 +79,31 @@ const PtOrCustomerWorkspace: React.FC = () => {
   );
 };
 
+// Guests get the landing page at "/"; signed-in users keep the gym directory there.
+const PublicShell: React.FC = () => {
+  const { status, isAuthenticated } = useAuth();
+  const { pathname } = useLocation();
+  if (pathname !== '/' || isAuthenticated) return <GymLayout />;
+  if (status === 'loading') {
+    return (
+      <div className="loading-screen" data-testid="auth-loading">
+        <div className="loading-spinner-dark" />
+        <p>Đang tải thông tin hệ thống...</p>
+      </div>
+    );
+  }
+  return (
+    <SiteLayout>
+      <HomePage />
+    </SiteLayout>
+  );
+};
+
 export const AppRoutes: React.FC = () => {
   return (
     <Routes>
       {/* Landing / Home route */}
-      <Route element={<GymLayout />}>
+      <Route element={<PublicShell />}>
         <Route path="/" element={<GymDirectoryPage />} />
         <Route path="/gyms" element={<GymDirectoryPage />} />
         <Route path="/gyms/:gymId" element={<PublicGymPage />} />
@@ -178,6 +201,9 @@ export const AppRoutes: React.FC = () => {
           <Route path="/register" element={<RegisterPage />} />
         </Route>
       </Route>
+
+      {/* OAuth return: the backend has already set (or refused) the session cookie */}
+      <Route path="/auth/callback" element={<OAuthCallbackPage />} />
 
       {/* Authenticated routes */}
       <Route element={<RequireAuth />}>

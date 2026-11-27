@@ -1,0 +1,185 @@
+.fb .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.fb .form-label {
+  display: flex;
+  justify-content: flex-start;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.fb .form-label-optional {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+
+.fb .form-input,
+.fb .form-textarea {
+  padding: 0.7rem 0.875rem;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-size: var(--text-md);
+  transition: none;
+}
+
+.fb .form-input::placeholder,
+.fb .form-textarea::placeholder {
+  color: #6b6156;
+}
+
+.fb .form-input:focus,
+.fb .form-textarea:focus {
+  border-color: var(--ink);
+  outline: none;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.fb .form-input.has-error,
+.fb .form-textarea.has-error {
+  border-color: var(--blood);
+  background: var(--canvas);
+}
+
+.fb .form-input.has-error:focus,
+.fb .form-textarea.has-error:focus {
+  border-color: var(--blood);
+  box-shadow: 4px 4px 0 var(--blood);
+}
+
+.fb .form-input:disabled {
+  background: var(--canvas-deep);
+  color: var(--ink-soft);
+}
+
+.fb .form-helper,
+.fb .form-error {
+  margin-top: 0.4rem;
+  font-size: var(--text-sm);
+}
+
+.fb .form-helper {
+  color: var(--ink-soft);
+}
+
+.fb .form-error {
+  font-weight: 600;
+  color: var(--blood);
+}
+
+.fb .alert-banner {
+  padding: 0.625rem 0.875rem;
+  border-radius: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.fb .alert-banner.alert-error {
+  border: 2px solid var(--blood);
+  border-left-width: 8px;
+  background: var(--paper);
+  color: var(--blood);
+}
+
+.fb .alert-banner.alert-success {
+  border: 2px solid var(--ink);
+  border-left-width: 8px;
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+.fb .btn-primary,
+.fb .btn-secondary {
+  width: auto;
+  padding: 0.8rem 1.75rem;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  box-shadow: 4px 4px 0 var(--ink);
+  transition: none;
+}
+
+.fb .btn-primary {
+  background: var(--blood);
+  color: var(--paper);
+}
+
+.fb .btn-secondary {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.fb .btn-primary:hover:not(:disabled),
+.fb .btn-secondary:hover:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.fb .btn-primary:hover:not(:disabled) {
+  border-color: var(--ink);
+  background: var(--blood);
+}
+
+.fb .btn-secondary:hover:not(:disabled) {
+  background: var(--paper);
+}
+
+.fb .btn-primary:focus {
+  outline: none;
+}
+
+.fb .btn-primary:focus-visible {
+  outline: 2px solid var(--blood);
+  outline-offset: 4px;
+}
+
+.fb .btn-primary:disabled,
+.fb .btn-secondary:disabled {
+  background: var(--concrete);
+  color: var(--paper);
+  box-shadow: none;
+  opacity: 1;
+}
+
+.fb .spinner {
+  border-color: var(--paper);
+  border-top-color: transparent;
+}
+
+.fb .password-input-wrapper .form-input {
+  padding-right: 4rem;
+}
+
+.fb .password-toggle-btn {
+  right: 2px;
+  top: 2px;
+  bottom: 2px;
+  padding: 0 0.875rem;
+  border-left: 2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.fb .password-toggle-btn:hover {
+  background: var(--ink);
+  color: var(--paper);
+}

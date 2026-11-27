@@ -29,6 +29,11 @@ class ApiClient {
     this.baseUrl = sanitizedBase.endsWith('/api/v1') ? sanitizedBase : `${sanitizedBase}/api/v1`;
   }
 
+  /** Absolute API URL for full-page navigations (e.g. OAuth start). */
+  url(path: string): string {
+    return `${this.baseUrl}${path}`;
+  }
+
   /**
    * Performs an HTTP request with JSON serialization, standard error parsing,
    * and credentials: 'include' for HttpOnly cookie transport.
