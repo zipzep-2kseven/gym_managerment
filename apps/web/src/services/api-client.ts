@@ -23,13 +23,13 @@ class ApiClient {
   private readonly baseUrl: string;
 
   constructor() {
-    const rawBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000';
+    const rawBaseUrl = import.meta.env.VITE_API_BASE_URL || '/api/v1';
     // Ensure base URL ends without trailing slash and includes /api/v1 prefix
     const sanitizedBase = rawBaseUrl.replace(/\/+$/, '');
     this.baseUrl = sanitizedBase.endsWith('/api/v1') ? sanitizedBase : `${sanitizedBase}/api/v1`;
   }
 
-  /** Absolute API URL for full-page navigations (e.g. OAuth start). */
+  /** API URL (same-origin by default), also used for full-page OAuth navigation. */
   url(path: string): string {
     return `${this.baseUrl}${path}`;
   }

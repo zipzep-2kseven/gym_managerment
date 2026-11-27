@@ -71,7 +71,7 @@ New variables (all API/server-only):
 
 | Variable | Dev value / purpose |
 | --- | --- |
-| `API_PUBLIC_URL` | `http://localhost:4000` |
+| `API_PUBLIC_URL` | `http://localhost:3000` (browser web origin with `/api` proxy) |
 | `WEB_URL` | `http://localhost:3000` |
 | `GOOGLE_CLIENT_ID` | OAuth Web application client ID |
 | `GOOGLE_CLIENT_SECRET` | Google client secret |
@@ -82,12 +82,53 @@ Both URL values must be absolute HTTP(S) origins without userinfo/path/query/fra
 
 Review finding: the inspected dev JWT/database credential values match pre-existing repository example values (values intentionally not reproduced here). Replace those defaults before enabling externally reachable OAuth or deploying beyond isolated dev; do not treat the examples as secrets.
 
-API container receives these six variables and existing JWT_SECRET/JWT_EXPIRES_IN/COOKIE_SECURE via Compose. Examples contain names/placeholders only. Local HTTP may require `COOKIE_SECURE=false`; production forces Secure. Nothing has been deployed/restarted.
+API container receives these six variables and existing JWT_SECRET/JWT_EXPIRES_IN/COOKIE_SECURE plus CORS_ORIGIN via Compose. Examples contain names/placeholders only. The HTTP development Compose setup defaults to `COOKIE_SECURE=false`; production code always forces Secure. Nothing has been deployed/restarted.
+
+### Same-origin development proxy
+
+The web client defaults to relative `/api/v1`. Set `VITE_API_BASE_URL=/api/v1`
+in existing `apps/web/.env` files too; an old absolute value overrides the
+default. Vite proxies `/api` to `API_PROXY_TARGET` (host default
+`http://localhost:4000`, Compose `http://api:4000`). This server-only variable
+is not a browser URL and must never be used as `API_PUBLIC_URL`.
+
+With the proxy, `API_PUBLIC_URL` and `WEB_URL` must both be the **same canonical
+browser origin**, e.g. `http://localhost:3000`, or (where the provider permits
+HTTP IP callbacks) `http://100.112.244.40:3000`. Begin OAuth on that origin.
+Only one canonical origin is configured at a time. Other allowed origins can
+use password authentication but must switch to the canonical origin before
+starting OAuth. Do not rewrite callback hosts from request headers.
+
+Start is a full-page navigation to
+`/api/v1/auth/oauth/google/start` (or `facebook`). The host-only state cookie
+has path `/api/v1/auth/oauth/<provider>/callback`; both that callback and start
+must pass through the same browser host/proxy. Cookies do not isolate ports,
+but relying on that is not a valid multi-origin OAuth deployment: changing
+localhost to a LAN/Tailscale host loses state, and a non-forwarded API callback
+port is unreachable. Pointing `API_PUBLIC_URL` at internal `api:4000` or the
+old public API port defeats single-port forwarding.
+
+The proxy preserves Origin. Explicitly allow every password-login browser
+origin in `CORS_ORIGIN`, including scheme and port, e.g.
+`http://localhost:3000,http://192.168.1.27:3000,http://100.112.244.40:3000`.
+This remains the CSRF write gate even though browser CORS is no longer needed
+for same-origin requests. Foreign origins stay 403 `UNTRUSTED_ORIGIN`; no
+wildcard, Host inference, header rewriting or blanket `trust proxy` is added.
+HTTP IP development needs `COOKIE_SECURE=false` for both session and state
+cookies. Production needs HTTPS and always Secure. A proxied development API
+shares its existing per-process/IP login limiter across proxy clients; do not
+trust arbitrary forwarded IP headers to work around that limit.
+
+Absent provider credentials, discovery returns
+`{"success":true,"data":{"google":false,"facebook":false}}`; the merged UI
+disables both buttons. Real provider policy/consent flows remain unverified.
+Production static hosting needs its own reviewed HTTPS `/api` reverse proxy;
+building the web app does not deploy Vite's proxy.
 
 Register exact authorized redirect URIs:
 
-- Google Cloud Console → Web application → Authorized redirect URIs: **`http://localhost:4000/api/v1/auth/oauth/google/callback`**
-- Meta for Developers → Facebook Login → Valid OAuth Redirect URIs: **`http://localhost:4000/api/v1/auth/oauth/facebook/callback`**
+- Google Cloud Console → Web application → Authorized redirect URIs: **`http://localhost:3000/api/v1/auth/oauth/google/callback`**
+- Meta for Developers → Facebook Login → Valid OAuth Redirect URIs: **`http://localhost:3000/api/v1/auth/oauth/facebook/callback`**
 
 The web destination is `http://localhost:3000/auth/callback`, **not** either provider's redirect URI. Ensure the Meta app's Web OAuth login/strict redirect settings and app-mode/test-user access are configured. If Meta enforces HTTPS for the chosen app configuration, use a reviewed HTTPS dev origin/tunnel and update API_PUBLIC_URL + the exact registered URI; the API cannot bypass provider policies.
 

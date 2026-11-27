@@ -25,6 +25,7 @@
     "test:admin-users": "playwright test --config playwright.admin-users.config.ts",
     "test:security": "playwright test --config playwright.security.config.ts",
     "test:auth": "playwright test --config playwright.auth.config.ts",
+    "test:auth-proxy": "playwright test --config playwright.auth-proxy.config.ts",
     "test:manager-dashboard": "playwright test --config playwright.manager-dashboard.config.ts",
     "test:admin-dashboard": "playwright test --config playwright.admin-dashboard.config.ts",
     "test:pt-dashboard": "playwright test --config playwright.pt-dashboard.config.ts",

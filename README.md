@@ -78,6 +78,50 @@ cp apps/api/.env.example apps/api/.env
 cp apps/web/.env.example apps/web/.env
 ```
 
+### Browser API access (local, LAN, Tailscale and forwarded ports)
+
+Use `VITE_API_BASE_URL=/api/v1` in `apps/web/.env` (replace any old
+`http://localhost:4000` value). Vite proxies `/api` server-side to
+`API_PROXY_TARGET=http://localhost:4000` on the host. Compose explicitly sets
+`VITE_API_BASE_URL=/api/v1` and `API_PROXY_TARGET=http://api:4000`; the browser
+never needs to reach port 4000. Forwarding port 3000 alone is enough. Restart
+the web dev server after changing its environment.
+
+The API still checks the browser's original `Origin` on writes. Set
+`CORS_ORIGIN` in the API environment (root `.env` for Compose, API `.env` for
+host development) to an exact comma-separated allow-list. For this dev
+machine, if all three access methods are needed:
+
+```dotenv
+CORS_ORIGIN=http://localhost:3000,http://127.0.0.1:3000,http://192.168.1.27:3000,http://100.112.244.40:3000
+COOKIE_SECURE=false
+API_PUBLIC_URL=http://localhost:3000
+WEB_URL=http://localhost:3000
+```
+
+Include the actual browser port if forwarding to a different local port.
+Do not allow arbitrary origins or infer trust from Host/forwarding headers.
+`COOKIE_SECURE=false` is **HTTP development only** and is necessary for cookies
+on plain-HTTP IP origins; production forces Secure and requires HTTPS.
+Existing `.env` files are not updated automatically by copying new code.
+
+For OAuth choose **one canonical browser origin** and set both `API_PUBLIC_URL`
+and `WEB_URL` to it, including the web port. Start and callback must use that
+origin; do not mix localhost, LAN and Tailscale in one OAuth flow. Register the
+matching `/api/v1/auth/oauth/<provider>/callback` URL with each provider.
+No credentials means both providers report `false`, not a network failure.
+See [OAuth setup and limits](docs/OAUTH_AUTHENTICATION.md).
+
+Vite's proxy is a development server feature, not part of the built static
+assets. Production hosting must route `/api` to the API behind the same HTTPS
+origin, preserving Origin, cookie paths and callback paths. Do not deploy the
+Vite development server as the production reverse proxy.
+
+Regression: `npm run test:auth-proxy --workspace @multi-gym/web` uses a
+disposable database, API port 4103 and web port 3100. Its LAN/Tailscale cases
+require this machine's `192.168.1.27` and `100.112.244.40` interfaces; the normal
+`test:auth` suite is portable and runs on loopback.
+
 ### 3. Development Mode
 To start development servers across workspaces:
 ```bash
