@@ -117,7 +117,9 @@ Các bảng pt_social_links, pt_working_schedules và trainer_reviews xác đị
 | `user_id` | `uuid` | NOT NULL | `gen_random_uuid()` | PK | Định danh duy nhất của User |
 | `email` | `varchar(254)` | NOT NULL | — | UNIQUE, CHECK | Email định danh đăng nhập (chuẩn hóa RFC 5321) |
 | `phone` | `varchar(20)` | NULL | — | UNIQUE, CHECK | Số điện thoại liên hệ cá nhân |
-| `password_hash` | `text` | NOT NULL | — | — | Mật khẩu được băm bằng thuật toán Argon2id |
+| `password_hash` | `text` | NULL | — | — | Argon2id; NULL cho tài khoản chỉ OAuth, không có mật khẩu |
+| `google_subject` | `varchar(255)` | NULL | — | UNIQUE | Google subject, không phải email |
+| `facebook_subject` | `varchar(255)` | NULL | — | UNIQUE | Facebook app-scoped User ID |
 | `email_verified_at` | `timestamptz(3)` | NULL | — | — | Thời điểm xác thực email; NULL khi chưa xác thực |
 | `must_change_password`| `boolean` | NOT NULL | `false` | — | Cờ yêu cầu đổi mật khẩu (Manager/PT được cấp mật khẩu tạm) |
 | `status` | `varchar(20)` | NOT NULL | `'ACTIVE'` | CHECK | Trạng thái tài khoản (`user_status`) |
@@ -131,6 +133,8 @@ Các bảng pt_social_links, pt_working_schedules và trainer_reviews xác đị
 - **UNIQUE CONSTRAINTS:**
   - `users_email_key` UNIQUE (`email`)
   - `users_phone_key` UNIQUE (`phone`) (Áp dụng ngữ nghĩa `NULLS DISTINCT` mặc định của Postgres: cho phép nhiều bản ghi NULL, nhưng giá trị đã nhập không được trùng).
+  - `users_google_subject_key` UNIQUE (`google_subject`), NULLS DISTINCT.
+  - `users_facebook_subject_key` UNIQUE (`facebook_subject`), NULLS DISTINCT.
 - **CHECK CONSTRAINTS:**
   - `users_email_check` CHECK (`email = lower(btrim(email)) AND email <> ''`): Bắt buộc email đã được trim khoảng trắng và đưa về chữ thường.
   - `users_phone_check` CHECK (`phone IS NULL OR btrim(phone) <> ''`): Không cho phép lưu chuỗi rỗng làm số điện thoại.
@@ -143,6 +147,8 @@ Các bảng pt_social_links, pt_working_schedules và trainer_reviews xác đị
 | `users_pkey` | B-tree | `(user_id)` | Truy vấn theo khóa chính (Tự động tạo) |
 | `users_email_key` | B-tree | `(email)` | Đăng nhập bằng email, kiểm tra trùng lặp (Tự động tạo) |
 | `users_phone_key` | B-tree | `(phone)` | Tra cứu theo số điện thoại (Tự động tạo) |
+| `users_google_subject_key` | B-tree | `(google_subject)` | Đăng nhập OAuth Google (Tự động tạo) |
+| `users_facebook_subject_key` | B-tree | `(facebook_subject)` | Đăng nhập OAuth Facebook (Tự động tạo) |
 
 ---
 
@@ -1061,6 +1067,8 @@ Tổng cộng 36 FK, đều ON UPDATE RESTRICT. Các FK mới đều ON DELETE R
 | `users` | `users_pkey` | `(user_id)` | Primary Key |
 | `users` | `users_email_key` | `(email)` | Unique |
 | `users` | `users_phone_key` | `(phone)` | Unique |
+| `users` | `users_google_subject_key` | `(google_subject)` | Unique |
+| `users` | `users_facebook_subject_key` | `(facebook_subject)` | Unique |
 | `user_profiles` | `user_profiles_pkey` | `(profile_id)` | Primary Key |
 | `user_profiles` | `user_profiles_user_key` | `(user_id)` | Unique |
 | `roles` | `roles_pkey` | `(role_id)` | Primary Key |

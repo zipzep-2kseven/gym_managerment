@@ -8,8 +8,13 @@ import {
 } from '../controllers/auth.controller.js';
 import { authenticate } from '../middleware/auth.middleware.js';
 import { createLoginRateLimit } from '../middleware/login-rate-limit.js';
+import { oauthProvidersController, oauthStartController, oauthCallbackController } from '../controllers/oauth.controller.js';
 
 export const authRouter = Router();
+
+authRouter.get('/oauth/providers', oauthProvidersController);
+authRouter.get('/oauth/:provider/start', oauthStartController);
+authRouter.get('/oauth/:provider/callback', oauthCallbackController);
 
 /**
  * FEAT-AUTH-001: Customer Registration
@@ -40,4 +45,3 @@ authRouter.get('/me', authenticate, getMeController);
  * POST /api/v1/auth/change-password
  */
 authRouter.post('/change-password', authenticate, changePasswordController);
-

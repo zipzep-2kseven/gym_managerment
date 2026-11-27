@@ -579,3 +579,9 @@ Content-Type: application/json; charset=utf-8
 Backend tự sinh mật khẩu tạm theo password policy, chỉ lưu Argon2id hash; actor không nhập password. Khi chưa có notification/email delivery, chỉ response provisioning thành công trả `temporary_password` một lần cho actor có quyền bàn giao. Không lưu/log plaintext, không API đọc lại, không đưa credential vào UserSession hoặc login/change-password response. Response provisioning dùng `Cache-Control: no-store`.
 
 Admin provision Manager/PT; Manager có role và assignment ACTIVE đúng Gym chỉ provision PT ở Gym đó. Provisioning đặt must_change_password=true. Không thêm gate xác minh email. Đổi mật khẩu phải từ chối mật khẩu mới trùng mật khẩu hiện tại để credential tạm không còn dùng được sau đổi thành công; chỉ cập nhật password_hash, must_change_password=false và updated_at. Không đổi account status, email_verified_at, role hoặc assignment.
+
+## 13. Social OAuth — quyết định Product Owner
+
+Đã duyệt authorization-code server-side cho Google/Facebook, hai subject nullable/unique trên `users` và `password_hash` nullable. Chi tiết API/config, chính sách xác minh email, signed state cookie stateless, migration và giới hạn tại [OAUTH_AUTHENTICATION.md](OAUTH_AUTHENTICATION.md).
+
+Password login khi hash NULL chạy dummy Argon2 rồi trả 401 `INVALID_CREDENTIALS`, giống email không tồn tại. Change-password khi hash NULL trả 400 `INVALID_CURRENT_PASSWORD`; không cho dùng endpoint này để đặt mật khẩu đầu tiên. Wrong-current-password của tài khoản có mật khẩu giữ mã legacy `INVALID_CREDENTIALS`. Social login dùng cùng `signJwt` và hàm đặt auth cookie với password login/register; không bỏ qua status/password gate hay tăng quyền.

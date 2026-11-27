@@ -3,6 +3,7 @@ import { authService } from '../services/auth.service.js';
 import { loginSchema, changePasswordSchema, registerSchema } from '../utils/validators.js';
 import { UnauthorizedError } from '../utils/errors.js';
 import { config } from '../config/index.js';
+import { setAuthCookie } from '../utils/auth-cookie.js';
 
 /**
  * Handles POST /api/v1/auth/register
@@ -19,13 +20,7 @@ export async function registerController(
     const { token, session } = await authService.register(validatedInput);
 
     // Set HttpOnly auth_token cookie
-    res.cookie(config.cookie.name, token, {
-      httpOnly: config.cookie.httpOnly,
-      secure: config.cookie.secure,
-      sameSite: config.cookie.sameSite,
-      path: config.cookie.path,
-      maxAge: config.cookie.maxAge,
-    });
+    setAuthCookie(res, token);
 
     res.status(201).json({
       success: true,
@@ -50,13 +45,7 @@ export async function loginController(
     const { token, session } = await authService.login(validatedInput);
 
     // Set HttpOnly auth_token cookie
-    res.cookie(config.cookie.name, token, {
-      httpOnly: config.cookie.httpOnly,
-      secure: config.cookie.secure,
-      sameSite: config.cookie.sameSite,
-      path: config.cookie.path,
-      maxAge: config.cookie.maxAge,
-    });
+    setAuthCookie(res, token);
 
     res.status(200).json({
       success: true,
@@ -148,4 +137,3 @@ export async function changePasswordController(
     next(error);
   }
 }
-

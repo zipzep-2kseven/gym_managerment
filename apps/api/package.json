@@ -28,6 +28,7 @@
     "test:review-moderation": "tsx tests/review-moderation.integration.test.ts",
     "test:admin-users": "tsx tests/admin-user.integration.test.ts",
     "test:security": "tsx --test tests/security.test.ts tests/login-rate-limit.test.ts && NODE_ENV=test PAYMENT_MODE=demo tsx tests/security.integration.test.ts",
+    "test:oauth": "tsx --test tests/oauth-state.test.ts && NODE_ENV=test tsx tests/oauth.migration.test.ts && NODE_ENV=test tsx tests/oauth.integration.test.ts",
     "test:qa01": "npm run test:security && npm run test:database && npm run test:gym-onboarding && npm run test:reports && npm run test:consultation && npm run test:gallery && npm run test:trainer-profile && npm run test:reviews && npm run test:review-moderation && npm run test:admin-users"
   },
   "dependencies": {

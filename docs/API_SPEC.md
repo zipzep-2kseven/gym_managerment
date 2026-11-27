@@ -188,6 +188,9 @@ Tất cả path dưới đây có tiền tố **/api/v1**. Path :managerId là g
 | FEAT-AUTH-004 | `GET /users/me/profile` | Authenticated, chính chủ | — | UserProfileView | — |
 | FEAT-AUTH-005 | `PATCH /users/me/profile` | Authenticated, chính chủ | full_name?, phone?, date_of_birth?, gender?, address?, avatar_url? | UserProfileView | — |
 | FEAT-AUTH-006 | `POST /auth/change-password` | Authenticated, chính chủ | current_password, new_password | {message} | — |
+| Social OAuth | `GET /auth/oauth/providers` | Public | — | {google: boolean, facebook: boolean} | — |
+| Social OAuth | `GET /auth/oauth/:provider/start` | Public | provider: google/facebook | 302 provider consent + state cookie | — |
+| Social OAuth | `GET /auth/oauth/:provider/callback` | Public, signed state cookie | state + code hoặc error | 302 web callback + auth cookie khi thành công | — |
 | FEAT-GYM-001 | `GET /gyms` | Public | — | gyms[] | — |
 | FEAT-GYM-002 | `GET /gyms/:gymId` | Public | — | gyms | — |
 | FEAT-GYM-003 | `POST /gyms` | Admin | gym_name, address; description?, phone?, email?, latitude?, longitude?, logo_url?, opening_time?, closing_time? | gyms | — |
@@ -272,6 +275,12 @@ Payload tổng hợp: phone ghi users.phone; các field hồ sơ ghi user_profil
 ### `POST /auth/change-password`
 
 Kiểm tra mật khẩu cũ, băm mật khẩu mới theo cùng policy đăng ký; cập nhật password_hash và must_change_password=false. Không trả mật khẩu/hash.
+
+Tài khoản OAuth chưa có mật khẩu (`password_hash=NULL`) trả 400 `INVALID_CURRENT_PASSWORD`; endpoint không đặt mật khẩu đầu tiên. Password login cho tài khoản này trả 401 `INVALID_CREDENTIALS` sau dummy verification.
+
+### `GET /auth/oauth/providers`, `/auth/oauth/:provider/start`, `/auth/oauth/:provider/callback`
+
+Authorization code phía server; Google có PKCE. Providers trả envelope chuẩn; start/callback dùng full-page 302, không JSON token. Callback thành công về `${WEB_URL}/auth/callback`; lỗi về cùng path với `?error=OAUTH_DENIED|OAUTH_FAILED|OAUTH_EMAIL_MISSING|OAUTH_EMAIL_UNVERIFIED|OAUTH_NOT_CONFIGURED|ACCOUNT_DEACTIVATED`. Không có tham số return URL từ client. Contract đầy đủ, cấu hình và giới hạn state stateless: [OAUTH_AUTHENTICATION.md](OAUTH_AUTHENTICATION.md).
 
 ### `GET /gyms`
 

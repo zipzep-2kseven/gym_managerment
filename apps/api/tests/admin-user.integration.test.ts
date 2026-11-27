@@ -100,7 +100,7 @@ try {
   const [blocked]=await h.database.select().from(users).where(eq(users.userId,customer));assert.equal(blocked.passwordHash,encoded);assert.equal(blocked.mustChangePassword,true);
   await assert.rejects(auth.login({email:blocked.email,password}),{code:'ACCOUNT_DEACTIVATED'});
   assert.equal((await request('PATCH',patch(customer),f.admin,{status:'ACTIVE',expected_updated_at:await version(customer)})).status,200);
-  await auth.changePassword(customer,{current_password:password,new_password:newPassword});const [changed]=await h.database.select().from(users).where(eq(users.userId,customer));assert.equal(changed.mustChangePassword,false);assert.ok(await verify(changed.passwordHash,newPassword));
+  await auth.changePassword(customer,{current_password:password,new_password:newPassword});const [changed]=await h.database.select().from(users).where(eq(users.userId,customer));assert.equal(changed.mustChangePassword,false);assert.ok(changed.passwordHash);assert.ok(await verify(changed.passwordHash,newPassword));
   assert.equal((await auth.login({email:changed.email,password:newPassword})).session.status,'ACTIVE');
  });
  console.log(`PASS admin users: ${checks} groups`);

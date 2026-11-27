@@ -400,3 +400,9 @@ Tất cả phản hồi `/api/v1` có `Cache-Control: no-store`, `X-Content-Type
 Auth/Profile schema strict; current/confirm password tối đa 128 ký tự; ngày sinh phải tồn tại; avatar mới/cập nhật chỉ URL HTTP(S) không userinfo. Dữ liệu legacy không tự sửa. Tài khoản còn password gate không đọc/sửa profile; kiểm tra lại gate trong transaction ghi. `/auth/me`, đổi mật khẩu, logout vẫn theo policy cũ.
 
 Unhandled error log chỉ event cố định, không message/cause/SQL/params. Unique conflict email/phone được unwrap qua `cause` và map constraint cho phép sang 409, không đọc raw detail. API không tồn tại trả 404 JSON chuẩn, không phản chiếu đường dẫn trong HTML. Nghiệm thu và các vấn đề dependency còn lại tại QA_01_VERIFICATION.md.
+
+## Social OAuth — phương án được chủ dự án duyệt
+
+Google/Facebook authorization code trao đổi phía server bằng Node fetch/crypto, không Passport/package/entity mới. `users` thêm hai subject nullable/unique, `password_hash` nullable. Google chỉ tạo/gắn theo email khi `email_verified === true`; Facebook không tự gắn email có sẵn, email mới tạo Customer với `email_verified_at=NULL`. Tra cứu subject trước email. Customer/profile/role tạo trong một transaction; không tự cấp vai trò khác.
+
+State stateless: cookie HttpOnly/SameSite=Lax giới hạn callback, TTL 10 phút, chứa nonce/PKCE verifier/provider/timestamps ký HMAC bằng khóa dẫn xuất JWT secret. So sánh timing-safe rồi xóa cookie; không có replay ledger phía server, code provider phải dùng một lần. Unique thông thường được duyệt vì bảng users dev nhỏ; migration chỉ sinh và test trên DB tạm, chủ dự án tự rà SQL/áp. Chi tiết và giới hạn triển khai: [OAUTH_AUTHENTICATION.md](OAUTH_AUTHENTICATION.md).
