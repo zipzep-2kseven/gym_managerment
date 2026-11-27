@@ -4,7 +4,7 @@ const login = async (page: Page, role: string) => {
   await page.locator('input[name="email"]').fill(`${role}@gym03.test`);
   await page.locator('input[name="password"]').fill('BrowserFixture@123');
   await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
-  await expect(page).toHaveURL('http://127.0.0.1:3104/');
+  await expect(page).toHaveURL(`http://127.0.0.1:3104/${role}/dashboard`);
 };
 
 test('Real API: Guest explores Gym/PT and Manager edits Gym, provisions PT and changes status', async ({ page, context }) => {

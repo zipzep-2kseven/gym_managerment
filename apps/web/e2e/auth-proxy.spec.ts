@@ -17,7 +17,12 @@ for (const origin of [
       }
     });
     const failures: string[] = [];
-    page.on('requestfailed', request => failures.push(`${request.method()} ${request.url()}`));
+    // The customer dashboard the user now lands on cancels its own duplicate queries
+    // (React StrictMode remount in dev): net::ERR_ABORTED is a client-side cancel, not
+    // an unreachable API. Refused/unreachable requests are still collected.
+    page.on('requestfailed', request => {
+      if (request.failure()?.errorText !== 'net::ERR_ABORTED') failures.push(`${request.method()} ${request.url()}`);
+    });
     await page.goto(`${origin}/login`);
     const providers = await page.evaluate(async () => {
       const response = await fetch('/api/v1/auth/oauth/providers');
@@ -46,6 +51,7 @@ for (const origin of [
     expect(registeredResponse.status()).toBe(201);
     expect(await registeredResponse.json()).toMatchObject({ success: true, data: { email } });
     await expect(page).not.toHaveURL(/\/register$/);
+    await expect(page).toHaveURL(`${origin}/dashboard`);
     await context.clearCookies();
 
     await page.goto(`${origin}/login`);
@@ -55,6 +61,7 @@ for (const origin of [
     await page.locator('button[type=submit]').click();
     expect((await loggedIn).status()).toBe(200);
     await expect(page).not.toHaveURL(/\/login$/);
+    await expect(page).toHaveURL(`${origin}/dashboard`);
     await page.reload();
     const session = await page.evaluate(async () => {
       const response = await fetch('/api/v1/auth/me');

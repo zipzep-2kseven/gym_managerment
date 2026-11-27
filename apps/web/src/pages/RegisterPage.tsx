@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth.js';
 import { ApiClientError } from '../services/api-client.js';
 import { useI18n } from '../i18n/I18nProvider';
 import { OAuthButtons } from '../components/OAuthButtons';
+import { postAuthPath } from '../utils/workspace';
 
 interface FormErrors {
   full_name?: string;
@@ -19,6 +20,7 @@ export const RegisterPage: React.FC = () => {
   const { register } = useAuth();
   const { t } = useI18n();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -76,18 +78,20 @@ export const RegisterPage: React.FC = () => {
     setErrors({});
 
     try {
-      await register({
+      const session = await register({
         full_name: fullName.trim(),
         email: email.trim().toLowerCase(),
         password,
         phone: phone.trim() ? phone.trim() : null,
       });
 
-      // After successful registration, session is set and user is authenticated
-      navigate('/', { replace: true });
+      // Session is set by the backend; continue to the new account's workspace
+      navigate(postAuthPath(session, location.state), { replace: true });
     } catch (err: unknown) {
       if (err instanceof ApiClientError) {
-        if (err.code === 'EMAIL_ALREADY_EXISTS') {
+        if (err.code === 'NETWORK_ERROR') {
+          setErrors({ general: t.errors.network });
+        } else if (err.code === 'EMAIL_ALREADY_EXISTS') {
           setErrors({
             email: t.errors.emailTakenField,
             general: t.errors.emailTaken,

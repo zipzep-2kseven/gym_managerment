@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useI18n } from '../i18n/I18nProvider';
+import { postAuthPath } from '../utils/workspace';
 
 export function OAuthCallbackPage() {
   const { refreshSession } = useAuth();
@@ -21,7 +22,7 @@ export function OAuthCallbackPage() {
       if (!active) return;
       if (!session) fail('OAUTH_FAILED');
       else if (session.status !== 'ACTIVE') fail('ACCOUNT_DEACTIVATED');
-      else navigate(session.must_change_password ? '/change-password' : '/', { replace: true });
+      else navigate(postAuthPath(session), { replace: true });
     });
     return () => {
       active = false;

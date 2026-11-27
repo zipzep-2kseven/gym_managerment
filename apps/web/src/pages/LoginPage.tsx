@@ -5,6 +5,7 @@ import { ApiClientError } from '../services/api-client.js';
 import { useI18n } from '../i18n/I18nProvider';
 import type { OAuthErrorCode } from '../i18n/messages';
 import { OAuthButtons } from '../components/OAuthButtons';
+import { postAuthPath } from '../utils/workspace';
 
 interface FormErrors {
   email?: string;
@@ -62,18 +63,13 @@ export const LoginPage: React.FC = () => {
         password,
       });
 
-      // If must_change_password is true, route to /change-password immediately
-      if (session.must_change_password) {
-        navigate('/change-password', { replace: true });
-        return;
-      }
-
-      // Otherwise redirect to previous requested route or home
-      const destination = (location.state as { from?: { pathname?: string } })?.from?.pathname || '/';
-      navigate(destination, { replace: true });
+      // Forced password change first, then the page the user came from, else the role workspace
+      navigate(postAuthPath(session, location.state), { replace: true });
     } catch (err: unknown) {
       if (err instanceof ApiClientError) {
-        if (err.code === 'INVALID_CREDENTIALS') {
+        if (err.code === 'NETWORK_ERROR') {
+          setErrors({ general: t.errors.network });
+        } else if (err.code === 'INVALID_CREDENTIALS') {
           setErrors({ general: t.errors.invalidCredentials });
         } else if (err.code === 'ACCOUNT_DEACTIVATED') {
           setErrors({ general: t.errors.deactivated });

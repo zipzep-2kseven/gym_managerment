@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 for (const method of ['CARD', 'BANK_TRANSFER', 'WALLET']) test(`Real demo checkout ${method}: Guest login, Payment SUCCESS, Membership and history`, async ({ page }) => {
   await page.goto('/login');
   await page.locator('input[name="email"]').fill('admin@gym03.test'); await page.locator('input[name="password"]').fill('BrowserFixture@123');
-  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click(); await expect(page).toHaveURL('http://127.0.0.1:3104/');
+  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click(); await expect(page).toHaveURL('http://127.0.0.1:3104/admin/dashboard');
   await page.goto('/admin/gyms'); await page.getByRole('link', { name: 'Sửa thông tin Browser Gym' }).click();
   const gymId = new URL(page.url()).pathname.split('/').pop()!;
   await page.getByRole('link', { name: 'Quản lý gói tập' }).click(); await page.getByRole('button', { name: 'Tạo gói mới' }).click();
