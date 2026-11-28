@@ -215,7 +215,7 @@ export const ProfilePage: React.FC = () => {
             <div className="auth-brand-badge">{APP_NAME}</div>
           </Link>
           <span style={{ color: 'var(--color-border-strong)' }}>/</span>
-          <h1 style={{ margin: 0, fontSize: '1rem', fontWeight: 600, color: 'var(--color-navy-900)' }}>
+          <h1 style={{ margin: 0, fontSize: '1rem', fontWeight: 600, color: 'var(--ink)' }}>
             Hồ sơ cá nhân
           </h1>
         </div>
@@ -247,9 +247,9 @@ export const ProfilePage: React.FC = () => {
               padding: '4px 12px',
               cursor: 'pointer',
               borderRadius: 'var(--radius-sm)',
-              border: '1px solid var(--color-crimson-600)',
+              border: '1px solid var(--blood)',
               backgroundColor: 'transparent',
-              color: 'var(--color-crimson-700)',
+              color: 'var(--blood)',
               fontWeight: 600,
               fontSize: '0.75rem',
             }}

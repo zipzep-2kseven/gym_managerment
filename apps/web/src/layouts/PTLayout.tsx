@@ -89,6 +89,7 @@ export const PTLayout: React.FC<PTLayoutProps> = ({ children }) => {
       groups={groups}
       scopeTitle={gymName}
       roleBadge="Huấn luyện viên"
+      className="role-pt"
     >
       {children}
     </ManagementShell>

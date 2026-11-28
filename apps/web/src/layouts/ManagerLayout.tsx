@@ -170,6 +170,7 @@ export const ManagerLayout: React.FC = () => {
       groups={groups}
       scopeTitle={gymName}
       roleBadge="Quản lý cơ sở"
+      className="role-manager"
     />
   );
 };

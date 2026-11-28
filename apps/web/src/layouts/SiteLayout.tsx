@@ -3,7 +3,6 @@ import { Outlet, useLocation, useNavigationType } from 'react-router-dom';
 import { SiteFooter } from '../components/SiteFooter';
 import { SiteHeader } from '../components/SiteHeader';
 import { useI18n } from '../i18n/I18nProvider';
-import '../styles/base.css';
 import '../styles/forms.css';
 import '../styles/site.css';
 

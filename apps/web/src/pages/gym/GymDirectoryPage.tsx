@@ -3,6 +3,7 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { gymService } from '../../services/gym.service';
 import { PageHero, Pager, QueryState, SafeImage } from '../../components/gym/GymUi';
 import { useListFilters } from '../../hooks/useListFilters';
+import { daNangLocations } from '../../data/daNangLocations';
 
 export const GymDirectoryPage = () => {
   const { query, setFilter } = useListFilters('gym_name');
@@ -23,6 +24,10 @@ export const GymDirectoryPage = () => {
         <button className="btn-primary" type="submit">Tìm phòng tập</button>
         <label className="form-group">Sắp xếp<select className="form-input" value={query.sortBy} onChange={e => setFilter('sortBy', e.target.value)}><option value="gym_name">Tên Gym</option><option value="address">Địa chỉ</option><option value="created_at">Ngày tạo</option></select></label>
       </form>
+      <nav className="location-quick-search" aria-label="Tìm nhanh Gym theo khu vực Đà Nẵng">
+        <span className="label">Tìm nhanh theo khu vực</span>
+        <div>{daNangLocations.map(location => <button type="button" className={query.search === location ? 'location-chip is-active' : 'location-chip'} key={location} onClick={() => setParams({ search: location, page: '1', sortBy: query.sortBy || 'gym_name' })}>{location.split(',')[0]}</button>)}</div>
+      </nav>
       <QueryState pending={gyms.isPending} error={gyms.error} retry={gyms.refetch} />
       {gyms.data && !gyms.isError && <>
         {!!gyms.data.data.length && <div className="gym-directory">{gyms.data.data.map(gym => <article className="gym-list-item" key={gym.gym_id}>

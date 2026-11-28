@@ -1,12 +1,18 @@
 /* Scoped CSS for Management Space - Multi-Gym Platform */
 
 .management-shell {
+  --role-accent: var(--blood);
+  --role-accent-soft: var(--color-accent-subtle);
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
   background-color: var(--color-canvas-subtle);
   color: var(--color-text-primary);
 }
+
+.role-manager { --role-accent: #9a6700; --role-accent-soft: #fff3cd; }
+.role-pt { --role-accent: #0f766e; --role-accent-soft: #ccfbf1; }
+.role-customer { --role-accent: #6d28d9; --role-accent-soft: #ede9fe; }
 
 .management-layout {
   display: flex;
@@ -17,9 +23,10 @@
 
 /* Sidebar Styles */
 .management-sidebar {
+  --color-sidebar-muted: #b5a48a;
   width: 248px;
-  background-color: var(--color-navy-900);
-  color: #F1F5F9;
+  background-color: var(--ink);
+  color: var(--paper);
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
@@ -45,7 +52,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #FFFFFF !important;
+  color: var(--paper) !important;
   text-decoration: none;
   font-weight: 800;
   font-size: 18px;
@@ -56,7 +63,7 @@
 
 .management-sidebar .gym-brand span,
 .management-brand-link span {
-  color: var(--color-crimson-500) !important;
+  color: var(--gold) !important;
 }
 
 .management-sidebar-nav {
@@ -72,7 +79,7 @@
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #94A3B8;
+  color: var(--color-sidebar-muted);
   font-weight: 700;
   padding: 8px 12px 4px;
   white-space: nowrap;
@@ -96,7 +103,7 @@
   gap: 12px;
   padding: 10px 12px;
   border-radius: var(--radius-md);
-  color: #CBD5E1;
+  color: var(--canvas-deep);
   text-decoration: none;
   font-size: 14px;
   font-weight: 500;
@@ -107,17 +114,17 @@
 
 .management-nav-link:hover {
   background-color: rgba(255, 255, 255, 0.08);
-  color: #FFFFFF;
+  color: var(--paper);
 }
 
 .management-nav-link:focus-visible {
-  outline: 2px solid #FFFFFF;
+  outline: 2px solid var(--gold);
   outline-offset: -2px;
 }
 
 .management-nav-link.is-active {
   background-color: rgba(255, 255, 255, 0.15);
-  color: #FFFFFF;
+  color: var(--paper);
   font-weight: 600;
 }
 
@@ -129,7 +136,7 @@
   bottom: 6px;
   width: 4px;
   border-radius: 0 4px 4px 0;
-  background-color: var(--color-crimson-600);
+  background-color: var(--gold);
 }
 
 .management-nav-icon {
@@ -148,8 +155,8 @@
 }
 
 .management-nav-badge {
-  background-color: var(--color-crimson-700);
-  color: #FFFFFF;
+  background-color: var(--blood);
+  color: var(--paper);
   font-size: 11px;
   font-weight: 700;
   padding: 2px 6px;
@@ -169,7 +176,7 @@
   display: none;
   position: fixed;
   inset: 0;
-  background-color: rgba(15, 23, 42, 0.6);
+  background-color: rgba(22, 17, 15, 0.6);
   z-index: 45;
   backdrop-filter: blur(2px);
 }
@@ -231,8 +238,8 @@
 }
 
 .management-scope-badge {
-  background-color: #DBEAFE;
-  color: #1E40AF;
+  background-color: var(--color-info-bg);
+  color: var(--color-info-text);
   font-weight: 600;
   font-size: 12px;
   padding: 4px 10px;
@@ -256,7 +263,7 @@
 }
 
 .management-user-profile-link {
-  color: var(--color-navy-900);
+  color: var(--ink);
   font-weight: 600;
   font-size: 14px;
   text-decoration: none;
@@ -289,6 +296,21 @@
   gap: 16px;
   margin-bottom: 24px;
   flex-wrap: wrap;
+  position: relative;
+  overflow: hidden;
+  padding: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(120deg, var(--color-surface) 65%, var(--role-accent-soft));
+  box-shadow: var(--shadow-subtle);
+}
+
+.management-page-header::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--role-accent);
 }
 
 .management-page-header h1 {
@@ -349,15 +371,27 @@
   color: inherit;
   transition: transform var(--motion-fast), box-shadow var(--motion-fast), border-color var(--motion-fast);
   min-height: 110px;
+  position: relative;
+  overflow: hidden;
+}
+
+.management-metric-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--role-accent);
+  opacity: .8;
 }
 
 .management-metric-card:hover {
   border-color: var(--color-border-strong);
   box-shadow: var(--shadow-card);
+  transform: translateY(-2px);
 }
 
 .management-metric-card:focus-visible {
-  outline: 2px solid var(--color-navy-900);
+  outline: 2px solid var(--blood);
   outline-offset: 2px;
 }
 
@@ -379,7 +413,7 @@
 
 .management-metric-action {
   font-size: 12px;
-  color: var(--color-navy-700);
+  color: var(--ink-soft);
   font-weight: 600;
   display: flex;
   align-items: center;
@@ -511,7 +545,7 @@
 
 .management-quick-link:hover {
   background-color: var(--color-surface-hover);
-  border-color: var(--color-navy-700);
+  border-color: var(--ink-soft);
 }
 
 .management-empty-state {

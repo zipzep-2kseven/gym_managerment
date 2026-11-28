@@ -67,7 +67,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               className="management-topbar-toggle"
               onClick={onCloseMobile}
               aria-label="Đóng thanh điều hướng"
-              style={{ color: '#FFFFFF', borderColor: 'rgba(255, 255, 255, 0.2)' }}
+              style={{ color: 'var(--paper)', borderColor: 'rgba(255, 255, 255, 0.2)' }}
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <line x1="18" y1="6" x2="6" y2="18" />
@@ -79,10 +79,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         {scopeTitle && !collapsed && (
           <div style={{ padding: '12px 16px', borderBottom: '1px solid rgba(255, 255, 255, 0.08)' }}>
-            <div style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.06em', color: '#94A3B8', marginBottom: '2px' }}>
+            <div style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--color-sidebar-muted)', marginBottom: '2px' }}>
               Phạm vi quản lý
             </div>
-            <div style={{ fontSize: '14px', fontWeight: 600, color: '#F1F5F9', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--paper)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {scopeTitle}
             </div>
           </div>

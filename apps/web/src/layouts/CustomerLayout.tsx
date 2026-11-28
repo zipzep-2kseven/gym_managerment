@@ -109,6 +109,7 @@ export const CustomerLayout: React.FC<CustomerLayoutProps> = ({ children }) => {
       groups={groups}
       scopeTitle={customerName}
       roleBadge="Hội viên"
+      className="role-customer"
     >
       {children}
     </ManagementShell>
